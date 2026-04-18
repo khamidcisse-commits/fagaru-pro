@@ -1028,7 +1028,9 @@ function loadState(){
 // ============================================================
 function fmt(n){
   if(isNaN(n)||n==null)return '0';
-  return Number(n).toLocaleString('fr-FR').replace(/,/g,' ');
+  // toLocaleString peut produire des espaces Unicode (U+202F, U+00A0)
+  // que jsPDF ne sait pas afficher. On force des espaces ASCII normaux.
+  return Number(n).toLocaleString('fr-FR').replace(/[\u00A0\u202F\u2009\s]/g,' ');
 }
 function fmtMoney(n){return fmt(Math.round(n||0))+' FCFA'}
 function fmtDate(d){
