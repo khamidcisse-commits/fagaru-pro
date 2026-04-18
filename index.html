@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0F1B2D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fagaru Pro">
+<title>Fagaru Pro — Gestion Commerciale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{
+  --navy:#0F1B2D;
+  --navy-2:#1A2942;
+  --navy-3:#243455;
+  --amber:#F59E0B;
+  --amber-2:#FCD34D;
+  --amber-soft:#FEF3C7;
+  --cream:#FAF7F2;
+  --surface:#FFFFFF;
+  --surface-2:#F8F9FB;
+  --ink:#0F172A;
+  --ink-2:#334155;
+  --mute:#64748B;
+  --line:#E5E7EB;
+  --line-2:#F1F3F5;
+  --ok:#10B981;
+  --err:#EF4444;
+  --shadow-sm: 0 1px 2px rgba(15,27,45,.06), 0 1px 3px rgba(15,27,45,.04);
+  --shadow-md: 0 4px 6px rgba(15,27,45,.05), 0 10px 15px rgba(15,27,45,.08);
+  --shadow-lg: 0 10px 25px rgba(15,27,45,.12), 0 20px 40px rgba(15,27,45,.1);
+  --radius:16px;
+  --radius-lg:24px;
+  --radius-sm:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Manrope',system-ui,-apple-system,sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior:none;
+}
+input,button,textarea,select{font-family:inherit;font-size:inherit;color:inherit;outline:none;border:none;background:none}
+button{cursor:pointer}
+.mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.display{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;font-weight:700}
+
+/* ========== APP SHELL ========== */
+#app{
+  max-width:480px;
+  margin:0 auto;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  background:var(--cream);
+  position:relative;
+  overflow:hidden;
+}
+.screen{
+  flex:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:88px;
+}
+.screen.no-nav{padding-bottom:24px}
+.screen::-webkit-scrollbar{display:none}
+
+/* ========== TOP APP BAR ========== */
+.topbar{
+  display:flex;
+  align-items:center;
+  padding:16px 20px 12px;
+  gap:14px;
+  background:var(--cream);
+  position:sticky;
+  top:0;
+  z-index:10;
+  border-bottom:1px solid transparent;
+  transition:border-color .2s;
+}
+.topbar.scrolled{border-bottom-color:var(--line)}
+.back-btn{
+  width:40px;height:40px;border-radius:12px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.back-btn:active{transform:scale(.94);background:var(--surface-2)}
+.topbar h1{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:20px;font-weight:700;
+  letter-spacing:-.02em;
+}
+.topbar .spacer{flex:1}
+
+/* ========== HOME SCREEN ========== */
+.home-hero{
+  padding:24px 20px 32px;
+  background:
+    radial-gradient(ellipse at top right, rgba(245,158,11,.15), transparent 60%),
+    radial-gradient(ellipse at bottom left, rgba(15,27,45,.04), transparent 50%),
+    var(--cream);
+  position:relative;
+  overflow:hidden;
+}
+.home-hero::before{
+  content:'';
+  position:absolute;
+  top:-60px;right:-60px;
+  width:220px;height:220px;
+  background:radial-gradient(circle,var(--amber-soft) 0%,transparent 70%);
+  border-radius:50%;
+  pointer-events:none;
+}
+.brand-row{
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:28px;
+  position:relative;
+}
+.brand-logo{
+  width:56px;height:56px;
+  background:var(--navy);
+  border-radius:18px;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  box-shadow:var(--shadow-md);
+}
+.brand-logo svg{width:32px;height:32px}
+.brand-text{display:flex;flex-direction:column;line-height:1.1}
+.brand-name{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:22px;font-weight:800;
+  letter-spacing:-.03em;
+  color:var(--navy);
+}
+.brand-sub{
+  font-size:11px;
+  color:var(--mute);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-weight:600;
+  margin-top:3px;
+}
+.profile-btn{
+  margin-left:auto;
+  width:44px;height:44px;
+  border-radius:14px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+}
+.greeting{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:32px;
+  font-weight:700;
+  letter-spacing:-.025em;
+  line-height:1.1;
+  color:var(--navy);
+  margin-bottom:8px;
+  position:relative;
+}
+.greeting .accent{color:var(--amber);font-style:italic;font-weight:500}
+.greeting-sub{
+  color:var(--mute);
+  font-size:15px;
+  max-width:300px;
+  position:relative;
+}
+
+/* ========== SECTION HEADERS ========== */
+.section{padding:24px 20px 8px}
+.section-title{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:13px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--navy);
+  margin-bottom:14px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.section-title .link{
+  font-family:'Manrope',sans-serif;
+  text-transform:none;
+  letter-spacing:0;
+  font-size:13px;
+  color:var(--amber);
+  font-weight:600;
+}
+
+/* ========== DOCUMENT TYPE CARDS ========== */
+.doc-cards{
+  padding:0 20px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.doc-card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:18px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  transition:all .18s;
+  position:relative;
+  overflow:hidden;
+  text-align:left;
+  width:100%;
+}
+.doc-card:active{transform:scale(.98)}
+.doc-card::before{
+  content:'';
+  position:absolute;
+  left:0;top:0;bottom:0;
+  width:4px;
+  background:var(--amber);
+  opacity:0;
+  transition:opacity .18s;
+}
+.doc-card:hover::before,.doc-card:active::before{opacity:1}
+.doc-card .icon-wrap{
+  width:52px;height:52px;
+  border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.doc-card.proforma .icon-wrap{background:#EEF2FF;color:#4F46E5}
+.doc-card.facture .icon-wrap{background:#ECFDF5;color:#059669}
+.doc-card.commande .icon-wrap{background:#FEF3C7;color:#B45309}
+.doc-card .info{flex:1;min-width:0}
+.doc-card .info .t{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-weight:700;font-size:16px;
+  color:var(--navy);
+  letter-spacing:-.01em;
+  margin-bottom:2px;
+}
+.doc-card .info .d{font-size:13px;color:var(--mute)}
+.doc-card .arrow{
+  color:var(--mute);
+  flex-shrink:0;
+  transition:transform .18s;
+}
+.doc-card:hover .arrow,.doc-card:active .arrow{transform:translateX(3px);color:var(--amber)}
+
+/* ========== STATS ========== */
+.stats-grid{
+  padding:0 20px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.stat{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px;
+}
+.stat .num{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:28px;font-weight:700;
+  color:var(--navy);
+  letter-spacing:-.02em;
+  line-height:1;
+  margin-bottom:6px;
+}
+.stat .lbl{
+  font-size:12px;
+  color:var(--mute);
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  font-weight:600;
+}
+.stat.featured{
+  background:linear-gradient(135deg,var(--navy),var(--navy-2));
+  border-color:var(--navy);
+  color:var(--cream);
+  position:relative;
+  overflow:hidden;
+}
+.stat.featured::after{
+  content:'';
+  position:absolute;
+  top:-20px;right:-20px;
+  width:80px;height:80px;
+  background:radial-gradient(circle,var(--amber) 0%,transparent 70%);
+  opacity:.4;
+  border-radius:50%;
+}
+.stat.featured .num{color:var(--cream)}
+.stat.featured .lbl{color:rgba(250,247,242,.7)}
+
+/* ========== RECENT DOCS ========== */
+.recent-list{padding:0 20px;display:flex;flex-direction:column;gap:8px}
+.recent-item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:12px 14px;
+  text-align:left;
+  width:100%;
+}
+.recent-item:active{transform:scale(.99)}
+.recent-item .dot{
+  width:10px;height:10px;border-radius:50%;
+  flex-shrink:0;
+}
+.recent-item.proforma .dot{background:#6366F1}
+.recent-item.facture .dot{background:#10B981}
+.recent-item.commande .dot{background:#F59E0B}
+.recent-item .meta{flex:1;min-width:0}
+.recent-item .meta .t1{
+  font-weight:600;font-size:14px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.recent-item .meta .t2{font-size:12px;color:var(--mute);margin-top:1px}
+.recent-item .amt{
+  font-family:'JetBrains Mono',monospace;
+  font-weight:600;font-size:13px;
+  color:var(--navy);
+  font-variant-numeric:tabular-nums;
+}
+.empty{
+  padding:32px 20px;
+  text-align:center;
+  color:var(--mute);
+  font-size:14px;
+}
+.empty svg{margin:0 auto 10px;opacity:.4;display:block}
+
+/* ========== BOTTOM NAV ========== */
+.bottom-nav{
+  position:absolute;
+  bottom:0;left:0;right:0;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--line);
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  z-index:20;
+}
+.nav-btn{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:8px 4px;
+  color:var(--mute);
+  font-size:11px;
+  font-weight:600;
+  border-radius:12px;
+  transition:color .15s;
+}
+.nav-btn.active{color:var(--navy)}
+.nav-btn.active .nav-icon{color:var(--amber)}
+.nav-btn:active{transform:scale(.92)}
+.nav-icon{transition:transform .2s}
+
+/* ========== FAB ========== */
+.fab{
+  position:absolute;
+  right:20px;
+  bottom:calc(88px + env(safe-area-inset-bottom));
+  width:56px;height:56px;
+  border-radius:18px;
+  background:linear-gradient(135deg,var(--amber),#F97316);
+  color:white;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 25px rgba(245,158,11,.4);
+  z-index:15;
+  transition:transform .15s;
+}
+.fab:active{transform:scale(.9)}
+
+/* ========== FORM ========== */
+.form{padding:8px 20px 24px}
+.field{margin-bottom:16px}
+.field label{
+  display:block;
+  font-size:12px;
+  font-weight:600;
+  color:var(--ink-2);
+  margin-bottom:6px;
+  letter-spacing:.02em;
+}
+.field label .req{color:var(--amber)}
+.field input,.field textarea,.field select{
+  width:100%;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px 16px;
+  font-size:15px;
+  font-weight:500;
+  color:var(--ink);
+  transition:border-color .15s,box-shadow .15s;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.field input:focus,.field textarea:focus,.field select:focus{
+  border-color:var(--navy);
+  box-shadow:0 0 0 3px rgba(15,27,45,.08);
+}
+.field textarea{resize:none;min-height:72px;font-family:inherit}
+.field .hint{font-size:12px;color:var(--mute);margin-top:6px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.doc-header-card{
+  margin:0 20px 8px;
+  padding:18px;
+  background:linear-gradient(135deg,var(--navy),var(--navy-2));
+  border-radius:var(--radius);
+  color:var(--cream);
+  position:relative;
+  overflow:hidden;
+}
+.doc-header-card::after{
+  content:'';
+  position:absolute;
+  top:-40px;right:-40px;
+  width:140px;height:140px;
+  background:radial-gradient(circle,var(--amber) 0%,transparent 70%);
+  opacity:.25;border-radius:50%;
+}
+.doc-header-card .kind{
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  font-weight:700;
+  color:var(--amber-2);
+  margin-bottom:6px;
+}
+.doc-header-card .num{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-weight:700;font-size:22px;
+  letter-spacing:-.02em;
+}
+.doc-header-card .date{
+  font-size:13px;
+  color:rgba(250,247,242,.7);
+  margin-top:4px;
+  font-family:'JetBrains Mono',monospace;
+}
+
+/* ========== ITEMS LIST ========== */
+.items-list{display:flex;flex-direction:column;gap:10px}
+.line-item{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px;
+  position:relative;
+}
+.line-item .li-top{
+  display:flex;align-items:flex-start;gap:10px;
+  margin-bottom:10px;
+}
+.line-item .li-name{
+  flex:1;
+  font-weight:600;
+  font-size:14px;
+  line-height:1.3;
+}
+.line-item .li-del{
+  width:32px;height:32px;
+  border-radius:10px;
+  background:#FEF2F2;
+  color:var(--err);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  margin-top:-4px;
+  margin-right:-4px;
+}
+.line-item .li-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:8px;
+  font-size:12px;
+}
+.line-item .li-grid > div{
+  background:var(--surface-2);
+  border-radius:8px;
+  padding:8px 10px;
+}
+.line-item .li-grid .lbl{
+  font-size:10px;
+  color:var(--mute);
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  font-weight:600;
+  margin-bottom:2px;
+}
+.line-item .li-grid .v{
+  font-family:'JetBrains Mono',monospace;
+  font-weight:600;
+  font-size:13px;
+}
+.add-item-btn{
+  width:100%;
+  padding:14px;
+  border:2px dashed var(--line);
+  border-radius:14px;
+  background:transparent;
+  color:var(--mute);
+  font-weight:600;
+  font-size:14px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .15s;
+}
+.add-item-btn:active{
+  border-color:var(--amber);
+  color:var(--amber);
+  background:var(--amber-soft);
+}
+
+/* ========== TOTALS CARD ========== */
+.totals-card{
+  margin-top:16px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:18px;
+}
+.totals-card .row{
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding:6px 0;
+  font-size:14px;
+}
+.totals-card .row.total{
+  border-top:2px solid var(--navy);
+  margin-top:8px;padding-top:12px;
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:18px;
+  font-weight:700;
+  color:var(--navy);
+}
+.totals-card .val{font-family:'JetBrains Mono',monospace;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ========== ACTION BUTTONS ========== */
+.actions-bar{
+  padding:16px 20px calc(16px + env(safe-area-inset-bottom));
+  background:var(--cream);
+  border-top:1px solid var(--line);
+  display:flex;gap:10px;
+  position:sticky;
+  bottom:0;
+}
+.btn{
+  flex:1;
+  padding:14px 18px;
+  border-radius:14px;
+  font-weight:700;
+  font-size:15px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .15s;
+  border:1px solid transparent;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{
+  background:var(--navy);
+  color:var(--cream);
+}
+.btn-primary:active{background:var(--navy-2)}
+.btn-accent{
+  background:linear-gradient(135deg,var(--amber),#F97316);
+  color:white;
+  box-shadow:0 4px 12px rgba(245,158,11,.35);
+}
+.btn-secondary{
+  background:var(--surface);
+  color:var(--navy);
+  border-color:var(--line);
+}
+.btn-ghost{
+  background:transparent;
+  color:var(--ink-2);
+}
+
+/* ========== BOTTOM SHEET ========== */
+.sheet-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(15,27,45,.5);
+  z-index:100;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s;
+  backdrop-filter:blur(4px);
+}
+.sheet-overlay.open{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;
+  left:50%;
+  transform:translateX(-50%) translateY(100%);
+  bottom:0;
+  width:100%;
+  max-width:480px;
+  background:var(--cream);
+  border-radius:28px 28px 0 0;
+  z-index:101;
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  max-height:85dvh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.sheet.open{transform:translateX(-50%) translateY(0)}
+.sheet-handle{
+  width:36px;height:4px;
+  background:var(--line);
+  border-radius:2px;
+  margin:10px auto 0;
+  flex-shrink:0;
+}
+.sheet-header{
+  padding:14px 20px 12px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line);
+  flex-shrink:0;
+}
+.sheet-header h3{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:18px;font-weight:700;
+  letter-spacing:-.01em;
+}
+.sheet-close{
+  width:32px;height:32px;
+  border-radius:10px;
+  background:var(--surface);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--mute);
+}
+.sheet-body{
+  flex:1;
+  overflow-y:auto;
+  padding:16px 20px 24px;
+}
+.sheet-body::-webkit-scrollbar{display:none}
+
+/* catalog items */
+.cat-list{display:flex;flex-direction:column;gap:8px}
+.cat-item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:12px 14px;
+  text-align:left;
+  width:100%;
+}
+.cat-item:active{background:var(--surface-2)}
+.cat-item .ci-ic{
+  width:40px;height:40px;
+  border-radius:12px;
+  background:var(--amber-soft);
+  color:#B45309;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.cat-item .ci-meta{flex:1;min-width:0}
+.cat-item .ci-n{font-weight:600;font-size:14px}
+.cat-item .ci-p{font-size:12px;color:var(--mute);margin-top:2px}
+.cat-item .ci-price{
+  font-family:'JetBrains Mono',monospace;
+  font-weight:600;font-size:13px;
+  color:var(--navy);
+}
+.cat-search{
+  width:100%;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px 16px;
+  font-size:14px;
+  margin-bottom:14px;
+}
+.cat-search:focus{border-color:var(--navy)}
+
+/* Custom product form */
+.custom-prod{
+  background:var(--surface-2);
+  border:1px dashed var(--line);
+  border-radius:14px;
+  padding:14px;
+  margin-top:8px;
+}
+.custom-prod .ct{font-weight:600;font-size:13px;margin-bottom:10px;color:var(--navy)}
+
+/* ========== PREVIEW (on-screen) ========== */
+.preview-wrap{padding:20px;background:#EEEFEA}
+.preview-page{
+  background:white;
+  border-radius:8px;
+  box-shadow:var(--shadow-lg);
+  padding:28px 24px;
+  font-size:13px;
+  color:#111;
+}
+.pv-head{
+  display:flex;align-items:flex-start;gap:14px;
+  padding-bottom:14px;
+  border-bottom:3px solid var(--navy);
+  margin-bottom:18px;
+}
+.pv-head .logo{
+  width:48px;height:48px;
+  background:var(--navy);
+  border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.pv-head .co{flex:1}
+.pv-head .co-n{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-weight:800;font-size:20px;
+  color:var(--navy);
+  letter-spacing:-.02em;
+}
+.pv-head .co-t{font-size:10px;color:#666;line-height:1.4;margin-top:2px}
+.pv-head .doc-t{text-align:right;flex-shrink:0}
+.pv-head .doc-t .dk{
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--amber);
+  font-weight:700;
+}
+.pv-head .doc-t .dn{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-weight:700;font-size:15px;
+  color:var(--navy);
+}
+.pv-head .doc-t .dd{font-size:10px;color:#666;margin-top:2px}
+.pv-client{
+  background:#F8F9FB;border-radius:8px;padding:10px 12px;
+  margin-bottom:14px;
+}
+.pv-client .lbl{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#888;font-weight:700;margin-bottom:3px}
+.pv-client .nm{font-weight:700;font-size:13px}
+.pv-client .ad{font-size:11px;color:#555;margin-top:2px}
+.pv-tbl{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:11px}
+.pv-tbl th{
+  background:var(--navy);color:white;
+  padding:8px 6px;text-align:left;
+  font-size:9px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;
+}
+.pv-tbl th:last-child,.pv-tbl td:last-child{text-align:right}
+.pv-tbl td{padding:7px 6px;border-bottom:1px solid #EEE;font-size:11px}
+.pv-tbl .mono{font-family:'JetBrains Mono',monospace}
+.pv-totals{
+  display:flex;justify-content:flex-end;
+  margin-bottom:14px;
+}
+.pv-totals .box{
+  min-width:200px;
+  background:var(--navy);
+  color:white;
+  border-radius:8px;
+  padding:12px 14px;
+}
+.pv-totals .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--amber-2);font-weight:700}
+.pv-totals .amt{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-weight:700;font-size:20px;
+  letter-spacing:-.01em;
+  margin-top:2px;
+}
+.pv-foot{
+  border-top:1px solid #EEE;
+  padding-top:10px;
+  font-size:9px;
+  color:#888;
+  text-align:center;
+  line-height:1.5;
+}
+
+/* ========== TOAST ========== */
+.toast{
+  position:fixed;
+  top:20px;left:50%;
+  transform:translateX(-50%) translateY(-100px);
+  background:var(--navy);
+  color:var(--cream);
+  padding:12px 20px;
+  border-radius:14px;
+  font-weight:600;font-size:14px;
+  box-shadow:var(--shadow-lg);
+  z-index:200;
+  transition:transform .3s;
+  display:flex;align-items:center;gap:8px;
+  max-width:90%;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--ok)}
+.toast.error{background:var(--err)}
+
+/* Install banner */
+.install-banner{
+  margin:0 20px 12px;
+  background:linear-gradient(135deg,#FFF7ED,#FEF3C7);
+  border:1px solid var(--amber-2);
+  border-radius:14px;
+  padding:12px 14px;
+  display:flex;align-items:center;gap:12px;
+  font-size:13px;
+  position:relative;
+}
+.install-banner .close{
+  position:absolute;
+  top:8px;right:8px;
+  color:var(--mute);
+  padding:4px;
+}
+.install-banner .ic{
+  width:36px;height:36px;
+  background:white;
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--amber);
+  flex-shrink:0;
+}
+.install-banner .txt{flex:1;padding-right:20px}
+.install-banner .txt .t{font-weight:700;color:var(--navy)}
+.install-banner .txt .d{color:var(--ink-2);font-size:12px;margin-top:1px}
+
+/* ========== HISTORY LIST (full) ========== */
+.history-list{padding:8px 20px 20px;display:flex;flex-direction:column;gap:10px}
+.hist-item{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:14px;
+  display:flex;flex-direction:column;gap:8px;
+  text-align:left;width:100%;
+}
+.hist-item:active{transform:scale(.99)}
+.hist-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hist-tag{
+  display:inline-block;
+  padding:3px 8px;
+  border-radius:6px;
+  font-size:10px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.hist-tag.proforma{background:#EEF2FF;color:#4F46E5}
+.hist-tag.facture{background:#ECFDF5;color:#059669}
+.hist-tag.commande{background:#FEF3C7;color:#B45309}
+.hist-title{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:16px;letter-spacing:-.01em;margin-top:4px}
+.hist-meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute)}
+.hist-amt{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:15px;color:var(--navy)}
+
+/* ========== SETTINGS ========== */
+.settings-group{
+  margin:8px 20px 16px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden;
+}
+.settings-row{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 16px;
+  border-bottom:1px solid var(--line-2);
+}
+.settings-row:last-child{border-bottom:none}
+.settings-row .ic{
+  width:36px;height:36px;
+  background:var(--surface-2);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--navy);
+  flex-shrink:0;
+}
+.settings-row .lbl{flex:1;min-width:0}
+.settings-row .lbl .t{font-weight:600;font-size:14px}
+.settings-row .lbl .v{font-size:12px;color:var(--mute);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Type selector sheet */
+.type-grid{display:flex;flex-direction:column;gap:10px}
+
+/* Misc */
+.divider{height:1px;background:var(--line-2);margin:16px 0}
+.chip{
+  display:inline-block;
+  padding:4px 10px;
+  border-radius:100px;
+  background:var(--surface-2);
+  font-size:11px;font-weight:600;
+  color:var(--ink-2);
+}
+
+/* Confirm dialog */
+.confirm{
+  background:var(--surface);
+  border-radius:20px;
+  padding:22px;
+  max-width:340px;
+  margin:auto;
+  text-align:center;
+}
+.confirm .ic{
+  width:56px;height:56px;
+  background:#FEE2E2;color:var(--err);
+  border-radius:18px;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 14px;
+}
+.confirm h4{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;margin-bottom:6px}
+.confirm p{font-size:14px;color:var(--ink-2);margin-bottom:18px}
+.confirm .btns{display:flex;gap:10px}
+.dialog-overlay{
+  position:fixed;inset:0;
+  background:rgba(15,27,45,.6);
+  z-index:120;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  opacity:0;pointer-events:none;
+  transition:opacity .2s;
+  backdrop-filter:blur(6px);
+}
+.dialog-overlay.open{opacity:1;pointer-events:auto}
+
+/* fade-in for views */
+.fade{animation:fade .25s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* subtle grid pattern on hero */
+.pattern{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(15,27,45,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15,27,45,.025) 1px, transparent 1px);
+  background-size:24px 24px;
+  pointer-events:none;
+  mask-image:radial-gradient(ellipse at top, black 20%, transparent 70%);
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// STATE MANAGEMENT
+// ============================================================
+const DEFAULT_COMPANY = {
+  name:'GROUPE FAGARU SN SA',
+  tagline:'Matériaux de construction',
+  address:'Cité Mixta Lot 11 RC Gauche, Dakar',
+  ninea:'005827863',
+  rc:'SNDK2016B4648',
+  email:'fagarusns@gmail.com',
+  phone1:'33 835 61 00',
+  phone2:'77 847 04 57'
+};
+
+const DEFAULT_PRODUCTS = [
+  {id:'p1',name:'FER DE 08 FE500',unit:'tonne',price:515000,category:'fer'},
+  {id:'p2',name:'FER DE 10 FE500',unit:'tonne',price:515000,category:'fer'},
+  {id:'p3',name:'FER DE 12 FE500',unit:'tonne',price:515000,category:'fer'},
+  {id:'p4',name:'FER DE 14 FE500',unit:'tonne',price:520000,category:'fer'},
+  {id:'p5',name:'FER DE 16 FE500',unit:'tonne',price:520000,category:'fer'},
+  {id:'p6',name:'FER DE 20 FE500',unit:'tonne',price:520000,category:'fer'},
+  {id:'p7',name:'FER DE 25 FE500',unit:'tonne',price:520000,category:'fer'},
+  {id:'p8',name:'FER DE 06',unit:'tonne',price:500000,category:'fer'},
+  {id:'p9',name:'Ciment 42.5',unit:'tonne',price:73000,category:'ciment'},
+  {id:'p10',name:'Ciment 32.5',unit:'tonne',price:70000,category:'ciment'},
+  {id:'p11',name:'Botte de fil de fer',unit:'botte',price:11000,category:'autre'},
+];
+
+const state = {
+  view:'home',
+  currentDoc:null,
+  editingItemIdx:null,
+  company:{...DEFAULT_COMPANY},
+  products:[...DEFAULT_PRODUCTS],
+  documents:[],
+  showInstallBanner:true,
+  scrolled:false
+};
+
+const DOC_TYPES = {
+  proforma:{key:'proforma',label:'Facture Proforma',short:'Proforma',desc:'Devis détaillé pour le client',prefix:'PRO'},
+  facture:{key:'facture',label:'Facture',short:'Facture',desc:'Facture définitive de vente',prefix:'FAC'},
+  commande:{key:'commande',label:'Bon de Commande',short:'B. Commande',desc:'Commande à un fournisseur',prefix:'BC'}
+};
+
+// ============================================================
+// STORAGE (localStorage — works on any web server)
+// ============================================================
+function saveState(){
+  try{
+    localStorage.setItem('fagaru:company',JSON.stringify(state.company));
+    localStorage.setItem('fagaru:products',JSON.stringify(state.products));
+    localStorage.setItem('fagaru:documents',JSON.stringify(state.documents));
+  }catch(e){console.warn('Storage save failed',e)}
+}
+function loadState(){
+  try{
+    const c = localStorage.getItem('fagaru:company');
+    if(c){state.company={...DEFAULT_COMPANY,...JSON.parse(c)}}
+    const p = localStorage.getItem('fagaru:products');
+    if(p){const arr=JSON.parse(p);if(Array.isArray(arr)&&arr.length)state.products=arr}
+    const d = localStorage.getItem('fagaru:documents');
+    if(d){const arr=JSON.parse(d);if(Array.isArray(arr))state.documents=arr}
+  }catch(e){console.warn('Storage load failed',e)}
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function fmt(n){
+  if(isNaN(n)||n==null)return '0';
+  return Number(n).toLocaleString('fr-FR').replace(/,/g,' ');
+}
+function fmtMoney(n){return fmt(Math.round(n||0))+' FCFA'}
+function fmtDate(d){
+  const dt = typeof d==='string'?new Date(d):d;
+  return dt.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function fmtDateLong(d){
+  const dt = typeof d==='string'?new Date(d):d;
+  return dt.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+}
+function uid(){return 'id_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4)}
+function nextDocNumber(type){
+  const year = new Date().getFullYear();
+  const prefix = DOC_TYPES[type].prefix;
+  const thisYearDocs = state.documents.filter(d=>d.type===type && d.number && d.number.includes(String(year)));
+  const seq = (thisYearDocs.length+1).toString().padStart(4,'0');
+  return `${prefix}-${year}-${seq}`;
+}
+function toast(msg,type='success'){
+  const t = document.getElementById('toast');
+  t.className = 'toast show '+type;
+  t.innerHTML = (type==='success'?icon('check',16,'#fff'):icon('info',16,'#fff')) + ' <span>'+msg+'</span>';
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+function computeTotal(doc){
+  return (doc.items||[]).reduce((s,it)=>s+(Number(it.qty)||0)*(Number(it.price)||0),0);
+}
+
+// ============================================================
+// ICONS
+// ============================================================
+function icon(name,size=24,color='currentColor'){
+  const s = size;
+  const ic = {
+    back:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+    plus:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+    close:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>`,
+    home:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V21a1 1 0 01-1 1h-5v-7h-6v7H4a1 1 0 01-1-1V9.5z"/></svg>`,
+    history:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 106 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>`,
+    settings:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>`,
+    plusbold:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+    chevron:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`,
+    proforma:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><circle cx="12" cy="15" r="3"/><path d="M12 13v2h1.5"/></svg>`,
+    facture:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M9 14l2 2 4-4"/></svg>`,
+    commande:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 2h6v4H9z"/><path d="M9 12h6M9 16h4"/></svg>`,
+    trash:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>`,
+    check:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>`,
+    info:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>`,
+    download:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>`,
+    save:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>`,
+    eye:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+    user:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+    building:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01"/></svg>`,
+    phone:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>`,
+    mail:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>`,
+    dollar:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>`,
+    package:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4l-9-5.19M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>`,
+    rocket:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>`,
+    share:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51L8.59 10.49"/></svg>`,
+    alert:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>`,
+    menu:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>`,
+    search:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>`
+  };
+  return ic[name] || '';
+}
+
+// Brand logo - reconstruction of Fagaru G
+function logoSVG(size=32){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none">
+    <path d="M16 4 C10 4 5 9 5 16 C5 23 10 28 16 28 C20 28 23 26 25 23 L25 18 L17 18 L17 15 L28 15 L28 24 C26 27 21 30 16 30 C8 30 2 24 2 16 C2 8 8 2 16 2 C21 2 25 4 27 7 L24 10 C22 7 19 5 16 5 Z" fill="#F59E0B"/>
+    <circle cx="22" cy="11" r="2" fill="#F59E0B"/>
+    <text x="16" y="22" font-family="Arial,sans-serif" font-size="7" font-weight="900" text-anchor="middle" fill="#FAF7F2">SN</text>
+  </svg>`;
+}
+
+// ============================================================
+// RENDERING
+// ============================================================
+function render(){
+  const root = document.getElementById('app');
+  let html = '';
+  switch(state.view){
+    case 'home': html = viewHome(); break;
+    case 'create': html = viewCreate(); break;
+    case 'preview': html = viewPreview(); break;
+    case 'history': html = viewHistory(); break;
+    case 'settings': html = viewSettings(); break;
+    case 'company-edit': html = viewCompanyEdit(); break;
+    default: html = viewHome();
+  }
+  root.innerHTML = html + (['home','history','settings'].includes(state.view) ? bottomNav() : '');
+  
+  // Handle scroll effect on topbar
+  const screen = root.querySelector('.screen');
+  if(screen){
+    screen.addEventListener('scroll',()=>{
+      const tb = root.querySelector('.topbar');
+      if(tb){
+        if(screen.scrollTop > 10) tb.classList.add('scrolled');
+        else tb.classList.remove('scrolled');
+      }
+    });
+  }
+}
+
+function bottomNav(){
+  const active = state.view;
+  return `
+  <nav class="bottom-nav">
+    <button class="nav-btn ${active==='home'?'active':''}" onclick="go('home')">
+      <span class="nav-icon">${icon('home',22)}</span>
+      <span>Accueil</span>
+    </button>
+    <button class="nav-btn ${active==='history'?'active':''}" onclick="go('history')">
+      <span class="nav-icon">${icon('history',22)}</span>
+      <span>Historique</span>
+    </button>
+    <button class="nav-btn" onclick="openTypeSheet()">
+      <span class="nav-icon">${icon('plusbold',22)}</span>
+      <span>Créer</span>
+    </button>
+    <button class="nav-btn ${active==='settings'?'active':''}" onclick="go('settings')">
+      <span class="nav-icon">${icon('settings',22)}</span>
+      <span>Réglages</span>
+    </button>
+  </nav>`;
+}
+
+// -------- HOME --------
+function viewHome(){
+  const totalDocs = state.documents.length;
+  const thisMonthDocs = state.documents.filter(d=>{
+    const dt = new Date(d.date);
+    const now = new Date();
+    return dt.getMonth()===now.getMonth() && dt.getFullYear()===now.getFullYear();
+  });
+  const monthAmount = thisMonthDocs.reduce((s,d)=>s+computeTotal(d),0);
+  const recent = state.documents.slice(0,3);
+  
+  const installBanner = state.showInstallBanner ? `
+    <div class="install-banner fade">
+      <div class="ic">${icon('rocket',20)}</div>
+      <div class="txt">
+        <div class="t">Installer sur le téléphone</div>
+        <div class="d">Menu du navigateur → "Ajouter à l'écran d'accueil"</div>
+      </div>
+      <button class="close" onclick="dismissInstall()">${icon('close',18)}</button>
+    </div>` : '';
+  
+  return `
+  <div class="screen fade">
+    <div class="home-hero">
+      <div class="pattern"></div>
+      <div class="brand-row">
+        <div class="brand-logo">${logoSVG(32)}</div>
+        <div class="brand-text">
+          <div class="brand-name">FAGARU PRO</div>
+          <div class="brand-sub">Gestion Commerciale</div>
+        </div>
+        <button class="profile-btn" onclick="go('settings')">${icon('user',20,'#0F1B2D')}</button>
+      </div>
+      <div class="greeting">Bienvenue <span class="accent">—</span><br>créons votre document</div>
+      <p class="greeting-sub">Factures proforma, définitives et bons de commande, générés en PDF professionnel.</p>
+    </div>
+    
+    ${installBanner}
+    
+    <div class="section">
+      <div class="section-title">Nouveau document</div>
+    </div>
+    <div class="doc-cards">
+      <button class="doc-card proforma" onclick="createNew('proforma')">
+        <div class="icon-wrap">${icon('proforma',26)}</div>
+        <div class="info">
+          <div class="t">Facture Proforma</div>
+          <div class="d">Devis détaillé pour un client</div>
+        </div>
+        <div class="arrow">${icon('chevron',20)}</div>
+      </button>
+      <button class="doc-card facture" onclick="createNew('facture')">
+        <div class="icon-wrap">${icon('facture',26)}</div>
+        <div class="info">
+          <div class="t">Facture Définitive</div>
+          <div class="d">Facture de vente au client</div>
+        </div>
+        <div class="arrow">${icon('chevron',20)}</div>
+      </button>
+      <button class="doc-card commande" onclick="createNew('commande')">
+        <div class="icon-wrap">${icon('commande',26)}</div>
+        <div class="info">
+          <div class="t">Bon de Commande</div>
+          <div class="d">Commande à un fournisseur</div>
+        </div>
+        <div class="arrow">${icon('chevron',20)}</div>
+      </button>
+    </div>
+    
+    <div class="section">
+      <div class="section-title">Aperçu du mois</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat featured">
+        <div class="num mono">${fmt(monthAmount)}</div>
+        <div class="lbl">FCFA · ce mois</div>
+      </div>
+      <div class="stat">
+        <div class="num">${totalDocs}</div>
+        <div class="lbl">Documents créés</div>
+      </div>
+    </div>
+    
+    <div class="section">
+      <div class="section-title">
+        Documents récents
+        ${state.documents.length>3?`<a class="link" onclick="go('history')">Tout voir →</a>`:''}
+      </div>
+    </div>
+    ${recent.length===0 ? `
+      <div class="empty">
+        ${icon('package',48,'#64748B')}
+        <div style="margin-top:8px">Aucun document pour l'instant.<br>Créez votre premier document !</div>
+      </div>
+    ` : `
+      <div class="recent-list">
+        ${recent.map(d=>`
+          <button class="recent-item ${d.type}" onclick="openDoc('${d.id}')">
+            <div class="dot"></div>
+            <div class="meta">
+              <div class="t1">${d.clientName||'Client sans nom'} · ${DOC_TYPES[d.type].short}</div>
+              <div class="t2">${d.number} · ${fmtDate(d.date)}</div>
+            </div>
+            <div class="amt">${fmtMoney(computeTotal(d))}</div>
+          </button>
+        `).join('')}
+      </div>
+    `}
+  </div>`;
+}
+
+// -------- CREATE --------
+function viewCreate(){
+  const d = state.currentDoc;
+  if(!d) return viewHome();
+  const type = DOC_TYPES[d.type];
+  const isBC = d.type==='commande';
+  const total = computeTotal(d);
+  
+  return `
+  <div class="screen fade">
+    <div class="topbar">
+      <button class="back-btn" onclick="backFromCreate()">${icon('back',20)}</button>
+      <h1>Nouveau · ${type.short}</h1>
+    </div>
+    
+    <div class="doc-header-card">
+      <div class="kind">${type.label}</div>
+      <div class="num mono">${d.number}</div>
+      <div class="date">${fmtDateLong(d.date)}</div>
+    </div>
+    
+    <div class="form">
+      <div class="section-title" style="padding:16px 0 10px;font-size:12px">
+        ${isBC?'Fournisseur':'Client'}
+      </div>
+      <div class="field">
+        <label>Nom ${isBC?'du fournisseur':'du client'} <span class="req">*</span></label>
+        <input type="text" id="f-clientName" value="${d.clientName||''}" placeholder="${isBC?'ex: Sococim Industries':'ex: Cayor Construction SA'}" oninput="updateField('clientName',this.value)">
+      </div>
+      <div class="field">
+        <label>Adresse</label>
+        <textarea id="f-clientAddr" placeholder="Adresse complète" oninput="updateField('clientAddress',this.value)">${d.clientAddress||''}</textarea>
+      </div>
+      ${isBC ? `
+      <div class="field">
+        <label>Téléphone</label>
+        <input type="tel" id="f-clientPhone" value="${d.clientPhone||''}" placeholder="Numéro de téléphone" oninput="updateField('clientPhone',this.value)">
+      </div>` : ''}
+      
+      <div class="section-title" style="padding:20px 0 10px;font-size:12px;display:flex;justify-content:space-between">
+        <span>Articles (${(d.items||[]).length})</span>
+        <span class="mono" style="color:var(--amber);text-transform:none;letter-spacing:0;font-size:13px;font-weight:700">${fmtMoney(total)}</span>
+      </div>
+      
+      <div class="items-list">
+        ${(d.items||[]).map((it,i)=>`
+          <div class="line-item">
+            <div class="li-top">
+              <div class="li-name">${escapeHtml(it.name)}</div>
+              <button class="li-del" onclick="removeItem(${i})">${icon('trash',16)}</button>
+            </div>
+            <div class="li-grid">
+              <div>
+                <div class="lbl">Qté</div>
+                <div class="v">${it.qty} ${it.unit||''}</div>
+              </div>
+              <div>
+                <div class="lbl">P.U.</div>
+                <div class="v">${fmt(it.price)}</div>
+              </div>
+              <div>
+                <div class="lbl">Total</div>
+                <div class="v" style="color:var(--navy)">${fmt(it.qty*it.price)}</div>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+        <button class="add-item-btn" onclick="openCatalogSheet()">
+          ${icon('plus',18)} Ajouter un article
+        </button>
+      </div>
+      
+      ${(d.items||[]).length>0 ? `
+      <div class="totals-card">
+        <div class="row total">
+          <span>TOTAL ${isBC?'':'HT'}</span>
+          <span class="val">${fmtMoney(total)}</span>
+        </div>
+      </div>` : ''}
+      
+      <div class="field" style="margin-top:20px">
+        <label>Notes / Règlement (optionnel)</label>
+        <textarea placeholder="Conditions de règlement, notes..." oninput="updateField('notes',this.value)">${d.notes||''}</textarea>
+      </div>
+    </div>
+    
+    <div class="actions-bar">
+      <button class="btn btn-secondary" onclick="saveDraftAndGoHome()">${icon('save',18)} Enregistrer</button>
+      <button class="btn btn-accent" onclick="finalizeAndPreview()">${icon('eye',18)} Aperçu & PDF</button>
+    </div>
+  </div>`;
+}
+
+// -------- PREVIEW --------
+function viewPreview(){
+  const d = state.currentDoc;
+  if(!d) return viewHome();
+  const type = DOC_TYPES[d.type];
+  const total = computeTotal(d);
+  const c = state.company;
+  const isBC = d.type==='commande';
+  
+  return `
+  <div class="screen fade no-nav">
+    <div class="topbar">
+      <button class="back-btn" onclick="go('create')">${icon('back',20)}</button>
+      <h1>Aperçu</h1>
+    </div>
+    
+    <div class="preview-wrap">
+      <div class="preview-page" id="pdf-preview">
+        <div class="pv-head">
+          <div class="logo">${logoSVG(32)}</div>
+          <div class="co">
+            <div class="co-n">${c.name}</div>
+            <div class="co-t">
+              ${c.tagline||''}<br>
+              ${c.address}<br>
+              Tel: ${c.phone1}${c.phone2?' / '+c.phone2:''} · ${c.email}<br>
+              NINEA: ${c.ninea} · RC: ${c.rc}
+            </div>
+          </div>
+          <div class="doc-t">
+            <div class="dk">${type.label}</div>
+            <div class="dn">N° ${d.number}</div>
+            <div class="dd">Dakar, le ${fmtDate(d.date)}</div>
+          </div>
+        </div>
+        
+        <div class="pv-client">
+          <div class="lbl">${isBC?'Fournisseur':'Client'}</div>
+          <div class="nm">${escapeHtml(d.clientName||'—')}</div>
+          ${d.clientAddress?`<div class="ad">${escapeHtml(d.clientAddress)}</div>`:''}
+          ${d.clientPhone?`<div class="ad">Tel: ${escapeHtml(d.clientPhone)}</div>`:''}
+        </div>
+        
+        <table class="pv-tbl">
+          <thead>
+            <tr>
+              <th style="width:auto">Désignation</th>
+              <th style="width:60px" class="mono">Qté</th>
+              <th style="width:50px">Unité</th>
+              <th style="width:80px" class="mono">P.U.</th>
+              <th style="width:90px" class="mono">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${(d.items||[]).map(it=>`
+              <tr>
+                <td>${escapeHtml(it.name)}</td>
+                <td class="mono">${it.qty}</td>
+                <td>${it.unit||''}</td>
+                <td class="mono">${fmt(it.price)}</td>
+                <td class="mono">${fmt(it.qty*it.price)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        
+        <div class="pv-totals">
+          <div class="box">
+            <div class="lbl">TOTAL ${isBC?'':'HT'} FCFA</div>
+            <div class="amt mono">${fmt(total)}</div>
+          </div>
+        </div>
+        
+        ${d.notes?`<div style="font-size:10px;color:#555;margin-bottom:12px;padding:8px 10px;background:#FAFAF7;border-radius:6px"><b>Notes :</b> ${escapeHtml(d.notes)}</div>`:''}
+        
+        <div class="pv-foot">
+          ${c.address} · NINEA ${c.ninea} · RC ${c.rc}<br>
+          ${c.email} · Tel ${c.phone1}${c.phone2?' / '+c.phone2:''}
+        </div>
+      </div>
+    </div>
+    
+    <div class="actions-bar">
+      <button class="btn btn-secondary" onclick="saveDraftAndGoHome()">${icon('save',18)} Sauver</button>
+      <button class="btn btn-accent" onclick="downloadPDF()">${icon('download',18)} Télécharger PDF</button>
+    </div>
+  </div>`;
+}
+
+// -------- HISTORY --------
+function viewHistory(){
+  const docs = state.documents;
+  return `
+  <div class="screen fade">
+    <div class="topbar">
+      <h1>Historique</h1>
+      <div class="spacer"></div>
+      <span class="chip">${docs.length} doc${docs.length>1?'s':''}</span>
+    </div>
+    ${docs.length===0 ? `
+      <div class="empty" style="padding:60px 30px">
+        ${icon('package',56,'#64748B')}
+        <div style="margin-top:10px;font-size:15px;font-weight:600;color:var(--ink-2)">Aucun document enregistré</div>
+        <div style="margin-top:6px">Vos documents apparaîtront ici après enregistrement.</div>
+      </div>
+    ` : `
+    <div class="history-list">
+      ${docs.map(d=>`
+        <button class="hist-item" onclick="openDoc('${d.id}')">
+          <div class="hist-top">
+            <span class="hist-tag ${d.type}">${DOC_TYPES[d.type].short}</span>
+            <span class="hist-amt mono">${fmtMoney(computeTotal(d))}</span>
+          </div>
+          <div class="hist-title">${escapeHtml(d.clientName||'Sans nom')}</div>
+          <div class="hist-meta">
+            <span>${d.number}</span>
+            <span>${fmtDate(d.date)} · ${(d.items||[]).length} article${(d.items||[]).length>1?'s':''}</span>
+          </div>
+        </button>
+      `).join('')}
+    </div>
+    `}
+  </div>`;
+}
+
+// -------- SETTINGS --------
+function viewSettings(){
+  const c = state.company;
+  return `
+  <div class="screen fade">
+    <div class="topbar">
+      <h1>Réglages</h1>
+    </div>
+    
+    <div class="section">
+      <div class="section-title">Entreprise</div>
+    </div>
+    <div class="settings-group">
+      <button class="settings-row" onclick="go('company-edit')" style="width:100%;text-align:left;background:none">
+        <div class="ic">${icon('building',18)}</div>
+        <div class="lbl">
+          <div class="t">${c.name}</div>
+          <div class="v">${c.address}</div>
+        </div>
+        ${icon('chevron',18,'#64748B')}
+      </button>
+      <div class="settings-row">
+        <div class="ic">${icon('mail',18)}</div>
+        <div class="lbl">
+          <div class="t">Email</div>
+          <div class="v">${c.email}</div>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="ic">${icon('phone',18)}</div>
+        <div class="lbl">
+          <div class="t">Téléphone</div>
+          <div class="v">${c.phone1}${c.phone2?' / '+c.phone2:''}</div>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="ic">${icon('info',18)}</div>
+        <div class="lbl">
+          <div class="t">Identité fiscale</div>
+          <div class="v">NINEA ${c.ninea} · RC ${c.rc}</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="section">
+      <div class="section-title">Données</div>
+    </div>
+    <div class="settings-group">
+      <div class="settings-row">
+        <div class="ic">${icon('package',18)}</div>
+        <div class="lbl">
+          <div class="t">Catalogue produits</div>
+          <div class="v">${state.products.length} articles</div>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="ic">${icon('history',18)}</div>
+        <div class="lbl">
+          <div class="t">Documents sauvegardés</div>
+          <div class="v">${state.documents.length} documents</div>
+        </div>
+      </div>
+      <button class="settings-row" style="width:100%;text-align:left;background:none;color:var(--err)" onclick="askClearData()">
+        <div class="ic" style="background:#FEE2E2;color:var(--err)">${icon('trash',18)}</div>
+        <div class="lbl">
+          <div class="t" style="color:var(--err)">Effacer toutes les données</div>
+          <div class="v">Supprime documents, produits et réglages</div>
+        </div>
+      </button>
+    </div>
+    
+    <div class="section">
+      <div class="section-title">À propos</div>
+    </div>
+    <div class="settings-group">
+      <div class="settings-row">
+        <div class="ic" style="background:var(--amber-soft);color:#B45309">${icon('rocket',18)}</div>
+        <div class="lbl">
+          <div class="t">Fagaru Pro</div>
+          <div class="v">Version 1.0 · Gestion commerciale</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function viewCompanyEdit(){
+  const c = state.company;
+  return `
+  <div class="screen fade no-nav">
+    <div class="topbar">
+      <button class="back-btn" onclick="go('settings')">${icon('back',20)}</button>
+      <h1>Infos entreprise</h1>
+    </div>
+    <div class="form">
+      <div class="field">
+        <label>Raison sociale</label>
+        <input type="text" value="${c.name}" oninput="state.company.name=this.value">
+      </div>
+      <div class="field">
+        <label>Tagline / Activité</label>
+        <input type="text" value="${c.tagline||''}" oninput="state.company.tagline=this.value">
+      </div>
+      <div class="field">
+        <label>Adresse</label>
+        <textarea oninput="state.company.address=this.value">${c.address}</textarea>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>NINEA</label>
+          <input type="text" value="${c.ninea}" oninput="state.company.ninea=this.value">
+        </div>
+        <div class="field">
+          <label>RC</label>
+          <input type="text" value="${c.rc}" oninput="state.company.rc=this.value">
+        </div>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" value="${c.email}" oninput="state.company.email=this.value">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Téléphone 1</label>
+          <input type="tel" value="${c.phone1}" oninput="state.company.phone1=this.value">
+        </div>
+        <div class="field">
+          <label>Téléphone 2</label>
+          <input type="tel" value="${c.phone2||''}" oninput="state.company.phone2=this.value">
+        </div>
+      </div>
+    </div>
+    <div class="actions-bar">
+      <button class="btn btn-primary" onclick="saveCompany()">${icon('check',18)} Enregistrer</button>
+    </div>
+  </div>`;
+}
+
+function escapeHtml(s){
+  if(!s)return '';
+  return String(s).replace(/[&<>"']/g,m=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[m]);
+}
+
+// ============================================================
+// ACTIONS
+// ============================================================
+function go(view){
+  state.view = view;
+  render();
+  const s = document.querySelector('.screen');
+  if(s) s.scrollTop = 0;
+}
+
+function createNew(type){
+  state.currentDoc = {
+    id: uid(),
+    type,
+    number: nextDocNumber(type),
+    date: new Date().toISOString(),
+    clientName:'',
+    clientAddress:'',
+    clientPhone:'',
+    items:[],
+    notes:'',
+    createdAt: new Date().toISOString()
+  };
+  go('create');
+  closeSheet();
+}
+
+function backFromCreate(){
+  const d = state.currentDoc;
+  if(d && (d.clientName || (d.items||[]).length>0)){
+    // ask save confirm
+    if(confirm('Voulez-vous enregistrer ce document avant de quitter ?')){
+      saveDraftAndGoHome();
+      return;
+    }
+  }
+  state.currentDoc = null;
+  go('home');
+}
+
+function updateField(field,value){
+  if(!state.currentDoc) return;
+  state.currentDoc[field] = value;
+}
+
+function removeItem(idx){
+  if(!state.currentDoc) return;
+  state.currentDoc.items.splice(idx,1);
+  render();
+}
+
+function addItemFromCatalog(productId, qty){
+  const p = state.products.find(x=>x.id===productId);
+  if(!p || !state.currentDoc) return;
+  state.currentDoc.items.push({
+    name: p.name,
+    qty: Number(qty)||1,
+    unit: p.unit,
+    price: p.price
+  });
+  closeSheet();
+  render();
+  toast('Article ajouté');
+}
+
+function addCustomItem(){
+  const name = document.getElementById('cust-name').value.trim();
+  const qty = Number(document.getElementById('cust-qty').value);
+  const unit = document.getElementById('cust-unit').value.trim() || 'u';
+  const price = Number(document.getElementById('cust-price').value);
+  if(!name || !qty || !price){
+    toast('Veuillez remplir tous les champs','error');
+    return;
+  }
+  state.currentDoc.items.push({name,qty,unit,price});
+  closeSheet();
+  render();
+  toast('Article personnalisé ajouté');
+}
+
+function saveDraftAndGoHome(){
+  const d = state.currentDoc;
+  if(!d) return;
+  if(!d.clientName){
+    toast('Veuillez saisir un nom de client','error');
+    return;
+  }
+  // Replace if exists, otherwise add
+  const idx = state.documents.findIndex(x=>x.id===d.id);
+  if(idx>=0) state.documents[idx] = {...d,updatedAt:new Date().toISOString()};
+  else state.documents.unshift({...d,updatedAt:new Date().toISOString()});
+  saveState();
+  toast('Document enregistré');
+  state.currentDoc = null;
+  go('home');
+}
+
+function finalizeAndPreview(){
+  const d = state.currentDoc;
+  if(!d) return;
+  if(!d.clientName){
+    toast('Veuillez saisir le nom du client','error');
+    return;
+  }
+  if(!d.items || d.items.length===0){
+    toast('Ajoutez au moins un article','error');
+    return;
+  }
+  go('preview');
+}
+
+function openDoc(id){
+  const doc = state.documents.find(d=>d.id===id);
+  if(!doc) return;
+  state.currentDoc = JSON.parse(JSON.stringify(doc));
+  go('preview');
+}
+
+function saveCompany(){
+  saveState();
+  toast('Infos enregistrées');
+  go('settings');
+}
+
+// ============================================================
+// BOTTOM SHEETS
+// ============================================================
+function openSheet(title, content){
+  const existing = document.querySelector('.sheet-overlay');
+  if(existing) existing.remove();
+  const ex2 = document.querySelector('.sheet');
+  if(ex2) ex2.remove();
+  
+  const overlay = document.createElement('div');
+  overlay.className = 'sheet-overlay';
+  overlay.onclick = closeSheet;
+  
+  const sheet = document.createElement('div');
+  sheet.className = 'sheet';
+  sheet.onclick = e=>e.stopPropagation();
+  sheet.innerHTML = `
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3>${title}</h3>
+      <button class="sheet-close" onclick="closeSheet()">${icon('close',18)}</button>
+    </div>
+    <div class="sheet-body">${content}</div>
+  `;
+  
+  document.body.appendChild(overlay);
+  document.body.appendChild(sheet);
+  requestAnimationFrame(()=>{
+    overlay.classList.add('open');
+    sheet.classList.add('open');
+  });
+}
+
+function closeSheet(){
+  const overlay = document.querySelector('.sheet-overlay');
+  const sheet = document.querySelector('.sheet');
+  if(overlay) overlay.classList.remove('open');
+  if(sheet) sheet.classList.remove('open');
+  setTimeout(()=>{
+    if(overlay) overlay.remove();
+    if(sheet) sheet.remove();
+  },300);
+}
+
+function openTypeSheet(){
+  const content = `
+    <div class="type-grid">
+      <button class="doc-card proforma" onclick="createNew('proforma')">
+        <div class="icon-wrap">${icon('proforma',24)}</div>
+        <div class="info">
+          <div class="t">Facture Proforma</div>
+          <div class="d">Devis pour un client</div>
+        </div>
+        ${icon('chevron',18,'#64748B')}
+      </button>
+      <button class="doc-card facture" onclick="createNew('facture')">
+        <div class="icon-wrap">${icon('facture',24)}</div>
+        <div class="info">
+          <div class="t">Facture Définitive</div>
+          <div class="d">Facture de vente</div>
+        </div>
+        ${icon('chevron',18,'#64748B')}
+      </button>
+      <button class="doc-card commande" onclick="createNew('commande')">
+        <div class="icon-wrap">${icon('commande',24)}</div>
+        <div class="info">
+          <div class="t">Bon de Commande</div>
+          <div class="d">Commande fournisseur</div>
+        </div>
+        ${icon('chevron',18,'#64748B')}
+      </button>
+    </div>
+  `;
+  openSheet('Quel document créer ?', content);
+}
+
+let catalogSearchQuery = '';
+function openCatalogSheet(){
+  catalogSearchQuery = '';
+  const content = `
+    <input type="text" class="cat-search" placeholder="Rechercher un produit..." oninput="filterCatalog(this.value)" id="cat-search-inp">
+    <div id="cat-list-wrap">${renderCatalogList('')}</div>
+    <div class="divider"></div>
+    <div class="custom-prod">
+      <div class="ct">+ Ou ajouter un produit personnalisé</div>
+      <div class="field">
+        <input id="cust-name" type="text" placeholder="Nom du produit">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <input id="cust-qty" type="number" step="0.01" placeholder="Quantité">
+        </div>
+        <div class="field">
+          <input id="cust-unit" type="text" placeholder="Unité (tonne, u...)">
+        </div>
+      </div>
+      <div class="field">
+        <input id="cust-price" type="number" placeholder="Prix unitaire (FCFA)">
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="addCustomItem()">${icon('plus',16)} Ajouter ce produit</button>
+    </div>
+  `;
+  openSheet('Choisir un article', content);
+}
+
+function filterCatalog(q){
+  catalogSearchQuery = q.toLowerCase();
+  const wrap = document.getElementById('cat-list-wrap');
+  if(wrap) wrap.innerHTML = renderCatalogList(catalogSearchQuery);
+}
+
+function renderCatalogList(q){
+  const list = state.products.filter(p=>!q||p.name.toLowerCase().includes(q));
+  if(list.length===0) return `<div class="empty" style="padding:20px">Aucun résultat</div>`;
+  return `<div class="cat-list">
+    ${list.map(p=>`
+      <button class="cat-item" onclick="openQtySheet('${p.id}')">
+        <div class="ci-ic">${p.category==='fer'?icon('package',18):p.category==='ciment'?icon('building',18):icon('package',18)}</div>
+        <div class="ci-meta">
+          <div class="ci-n">${p.name}</div>
+          <div class="ci-p">${fmt(p.price)} FCFA / ${p.unit}</div>
+        </div>
+        ${icon('chevron',16,'#64748B')}
+      </button>
+    `).join('')}
+  </div>`;
+}
+
+function openQtySheet(productId){
+  const p = state.products.find(x=>x.id===productId);
+  if(!p) return;
+  closeSheet();
+  setTimeout(()=>{
+    const content = `
+      <div style="text-align:center;padding:4px 0 18px">
+        <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:18px">${p.name}</div>
+        <div style="color:var(--mute);font-size:13px;margin-top:3px">${fmt(p.price)} FCFA / ${p.unit}</div>
+      </div>
+      <div class="field">
+        <label>Quantité (${p.unit})</label>
+        <input type="number" id="qty-inp" step="0.01" value="1" autofocus>
+      </div>
+      <div class="field">
+        <label>Prix unitaire (modifiable)</label>
+        <input type="number" id="price-inp" value="${p.price}">
+      </div>
+      <button class="btn btn-accent" style="width:100%" onclick="confirmAddItem('${p.id}')">${icon('check',18)} Ajouter au document</button>
+    `;
+    openSheet('Quantité', content);
+  },320);
+}
+
+function confirmAddItem(productId){
+  const p = state.products.find(x=>x.id===productId);
+  if(!p) return;
+  const qty = Number(document.getElementById('qty-inp').value);
+  const price = Number(document.getElementById('price-inp').value);
+  if(!qty || !price){
+    toast('Valeurs invalides','error');
+    return;
+  }
+  state.currentDoc.items.push({
+    name:p.name,
+    qty,
+    unit:p.unit,
+    price
+  });
+  closeSheet();
+  render();
+  toast('Article ajouté');
+}
+
+function dismissInstall(){
+  state.showInstallBanner = false;
+  render();
+}
+
+function askClearData(){
+  if(confirm('Effacer toutes les données ? Cette action est irréversible.')){
+    state.documents = [];
+    state.products = [...DEFAULT_PRODUCTS];
+    state.company = {...DEFAULT_COMPANY};
+    saveState();
+    toast('Données effacées');
+    render();
+  }
+}
+
+// ============================================================
+// PDF GENERATION
+// ============================================================
+async function downloadPDF(){
+  const d = state.currentDoc;
+  if(!d) return;
+  const type = DOC_TYPES[d.type];
+  const total = computeTotal(d);
+  const c = state.company;
+  const isBC = d.type==='commande';
+  
+  try{
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({unit:'mm',format:'a4'});
+    const W = 210, H = 297;
+    
+    // Color palette
+    const NAVY = [15,27,45];
+    const AMBER = [245,158,11];
+    const CREAM = [250,247,242];
+    const TEXT = [30,41,59];
+    const MUTE = [100,116,139];
+    const LINE = [229,231,235];
+    
+    // === TOP BAR (navy band) ===
+    doc.setFillColor(...NAVY);
+    doc.rect(0,0,W,38,'F');
+    
+    // Accent amber strip
+    doc.setFillColor(...AMBER);
+    doc.rect(0,38,W,2.5,'F');
+    
+    // Logo circle
+    doc.setFillColor(...AMBER);
+    doc.roundedRect(14,10,18,18,3,3,'F');
+    doc.setTextColor(...NAVY);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(14);
+    doc.text('GF',23,22,{align:'center'});
+    
+    // Company name + info (white text on navy)
+    doc.setTextColor(...CREAM);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(16);
+    doc.text(c.name,36,18);
+    
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(8);
+    doc.setTextColor(200,210,225);
+    doc.text(c.tagline || 'Matériaux de construction', 36, 23);
+    doc.text(c.address, 36, 27);
+    doc.text(`Tel: ${c.phone1}${c.phone2?' / '+c.phone2:''}  ·  ${c.email}`, 36, 31);
+    doc.text(`NINEA: ${c.ninea}  ·  RC: ${c.rc}`, 36, 35);
+    
+    // === DOCUMENT TITLE (below the bar) ===
+    let y = 54;
+    doc.setTextColor(...AMBER);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(9);
+    doc.text(type.label.toUpperCase(), 14, y);
+    
+    doc.setTextColor(...NAVY);
+    doc.setFontSize(22);
+    doc.text(`N° ${d.number}`, 14, y+9);
+    
+    doc.setTextColor(...MUTE);
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(10);
+    doc.text(`Dakar, le ${fmtDateLong(d.date)}`, 14, y+15);
+    
+    // === CLIENT BOX (right side) ===
+    const clientBoxX = 118, clientBoxY = y-2, clientBoxW = 78;
+    doc.setFillColor(248,249,251);
+    doc.roundedRect(clientBoxX,clientBoxY,clientBoxW,26,2,2,'F');
+    doc.setDrawColor(...LINE);
+    doc.setLineWidth(0.2);
+    doc.roundedRect(clientBoxX,clientBoxY,clientBoxW,26,2,2,'S');
+    
+    doc.setTextColor(...MUTE);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(8);
+    doc.text((isBC?'FOURNISSEUR':'CLIENT'), clientBoxX+3, clientBoxY+5);
+    
+    doc.setTextColor(...NAVY);
+    doc.setFontSize(11);
+    doc.text(doc.splitTextToSize(d.clientName||'—',clientBoxW-6), clientBoxX+3, clientBoxY+11);
+    
+    if(d.clientAddress){
+      doc.setTextColor(...TEXT);
+      doc.setFont('helvetica','normal');
+      doc.setFontSize(8);
+      const addrLines = doc.splitTextToSize(d.clientAddress,clientBoxW-6);
+      doc.text(addrLines, clientBoxX+3, clientBoxY+16);
+    }
+    if(d.clientPhone){
+      doc.setFontSize(8);
+      doc.setTextColor(...MUTE);
+      doc.text(`Tel: ${d.clientPhone}`, clientBoxX+3, clientBoxY+23);
+    }
+    
+    // === ITEMS TABLE ===
+    y = 90;
+    const headers = [['Désignation','Qté','Unité','P.U. (FCFA)','Total (FCFA)']];
+    const rows = (d.items||[]).map(it=>[
+      it.name,
+      String(it.qty),
+      it.unit||'',
+      fmt(it.price),
+      fmt(it.qty*it.price)
+    ]);
+    
+    doc.autoTable({
+      startY: y,
+      head: headers,
+      body: rows,
+      theme:'plain',
+      styles:{
+        font:'helvetica',
+        fontSize:9,
+        cellPadding:{top:3,right:3,bottom:3,left:3},
+        lineColor:LINE,
+        lineWidth:0.1,
+        textColor:TEXT
+      },
+      headStyles:{
+        fillColor:NAVY,
+        textColor:CREAM,
+        fontStyle:'bold',
+        fontSize:8.5,
+        halign:'left',
+        cellPadding:{top:4,right:3,bottom:4,left:3}
+      },
+      bodyStyles:{
+        fillColor:[255,255,255],
+        lineColor:LINE,
+        lineWidth:{top:0,right:0,bottom:0.15,left:0}
+      },
+      alternateRowStyles:{fillColor:[250,251,253]},
+      columnStyles:{
+        0:{cellWidth:'auto'},
+        1:{cellWidth:18,halign:'right',font:'courier'},
+        2:{cellWidth:18,halign:'center'},
+        3:{cellWidth:30,halign:'right',font:'courier'},
+        4:{cellWidth:34,halign:'right',font:'courier',fontStyle:'bold'}
+      },
+      margin:{left:14,right:14}
+    });
+    
+    let afterTable = doc.lastAutoTable.finalY;
+    
+    // === TOTAL BOX ===
+    const totalBoxW = 78, totalBoxH = 18;
+    const totalBoxX = W - 14 - totalBoxW;
+    const totalBoxY = afterTable + 6;
+    
+    doc.setFillColor(...NAVY);
+    doc.roundedRect(totalBoxX,totalBoxY,totalBoxW,totalBoxH,2,2,'F');
+    
+    doc.setTextColor(252,211,77);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(8);
+    doc.text(`TOTAL ${isBC?'':'HT'} FCFA`, totalBoxX+4, totalBoxY+6);
+    
+    doc.setTextColor(...CREAM);
+    doc.setFontSize(18);
+    doc.text(fmt(total), totalBoxX+totalBoxW-4, totalBoxY+14, {align:'right'});
+    
+    // === NOTES (if any) ===
+    if(d.notes){
+      const notesY = totalBoxY + totalBoxH + 8;
+      doc.setDrawColor(...LINE);
+      doc.setFillColor(250,247,242);
+      doc.roundedRect(14,notesY,W-28,16,2,2,'FD');
+      doc.setTextColor(...MUTE);
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(8);
+      doc.text('NOTES / RÈGLEMENT', 17, notesY+5);
+      doc.setTextColor(...TEXT);
+      doc.setFont('helvetica','normal');
+      doc.setFontSize(9);
+      const noteLines = doc.splitTextToSize(d.notes,W-34);
+      doc.text(noteLines, 17, notesY+10);
+    }
+    
+    // === SIGNATURE BLOCK ===
+    const sigY = H - 50;
+    doc.setDrawColor(...LINE);
+    doc.setLineWidth(0.2);
+    doc.line(14, sigY, 80, sigY);
+    doc.line(W-80, sigY, W-14, sigY);
+    
+    doc.setTextColor(...MUTE);
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(8);
+    doc.text('Signature Client', 14, sigY+4);
+    doc.text('Signature & Cachet', W-14, sigY+4, {align:'right'});
+    
+    // === FOOTER ===
+    doc.setFillColor(...NAVY);
+    doc.rect(0, H-14, W, 14, 'F');
+    doc.setFillColor(...AMBER);
+    doc.rect(0, H-14, W, 1, 'F');
+    
+    doc.setTextColor(...CREAM);
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(7.5);
+    doc.text(`${c.address}  ·  NINEA ${c.ninea}  ·  RC ${c.rc}`, W/2, H-8, {align:'center'});
+    doc.text(`${c.email}  ·  Tel ${c.phone1}${c.phone2?' / '+c.phone2:''}`, W/2, H-4, {align:'center'});
+    
+    // Save
+    const filename = `${type.prefix}_${d.number.replace(/\//g,'-')}_${(d.clientName||'client').replace(/[^a-zA-Z0-9]/g,'_').slice(0,20)}.pdf`;
+    doc.save(filename);
+    
+    // Save the document to history if new
+    const existingIdx = state.documents.findIndex(x=>x.id===d.id);
+    if(existingIdx<0){
+      state.documents.unshift({...d,updatedAt:new Date().toISOString()});
+      saveState();
+    }
+    
+    toast('PDF téléchargé !','success');
+  }catch(err){
+    console.error(err);
+    toast('Erreur lors de la génération','error');
+  }
+}
+
+// ============================================================
+// PWA MANIFEST (injected dynamically so it works from a single file)
+// ============================================================
+function injectManifest(){
+  const iconSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0F1B2D"/><path d="M256 128 C196 128 146 178 146 238 C146 298 196 348 256 348 C296 348 326 328 346 298 L346 248 L266 248 L266 218 L376 218 L376 308 C356 338 306 368 256 368 C176 368 116 308 116 238 C116 158 176 108 256 108 C306 108 346 128 366 158 L336 188 C316 158 286 138 256 138 Z" fill="#F59E0B"/><circle cx="336" cy="168" r="20" fill="#F59E0B"/><text x="256" y="278" font-family="Arial,sans-serif" font-size="70" font-weight="900" text-anchor="middle" fill="#FAF7F2">SN</text></svg>`;
+  const iconDataURI = 'data:image/svg+xml;base64,'+btoa(iconSVG);
+  
+  // Add favicon + apple touch icon
+  const favicon = document.createElement('link');
+  favicon.rel = 'icon';
+  favicon.type = 'image/svg+xml';
+  favicon.href = iconDataURI;
+  document.head.appendChild(favicon);
+  
+  const appleIcon = document.createElement('link');
+  appleIcon.rel = 'apple-touch-icon';
+  appleIcon.href = iconDataURI;
+  document.head.appendChild(appleIcon);
+  
+  // Dynamic manifest
+  const manifest = {
+    name: 'Fagaru Pro',
+    short_name: 'Fagaru Pro',
+    description: 'Gestion commerciale — Groupe Fagaru',
+    start_url: './',
+    scope: './',
+    display: 'standalone',
+    orientation: 'portrait',
+    background_color: '#FAF7F2',
+    theme_color: '#0F1B2D',
+    icons: [
+      {src: iconDataURI, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable'},
+      {src: iconDataURI, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable'}
+    ]
+  };
+  const blob = new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = url;
+  document.head.appendChild(link);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+(function init(){
+  injectManifest();
+  loadState();
+  render();
+})();
+
+// Expose to window
+window.go = go;
+window.createNew = createNew;
+window.updateField = updateField;
+window.removeItem = removeItem;
+window.saveDraftAndGoHome = saveDraftAndGoHome;
+window.finalizeAndPreview = finalizeAndPreview;
+window.openDoc = openDoc;
+window.openCatalogSheet = openCatalogSheet;
+window.openTypeSheet = openTypeSheet;
+window.closeSheet = closeSheet;
+window.addItemFromCatalog = addItemFromCatalog;
+window.addCustomItem = addCustomItem;
+window.openQtySheet = openQtySheet;
+window.confirmAddItem = confirmAddItem;
+window.filterCatalog = filterCatalog;
+window.backFromCreate = backFromCreate;
+window.downloadPDF = downloadPDF;
+window.saveCompany = saveCompany;
+window.askClearData = askClearData;
+window.dismissInstall = dismissInstall;
+window.state = state;
+</script>
+</body>
+</html>
